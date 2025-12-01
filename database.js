@@ -1,3 +1,3 @@
 import {Sequelize} from 'sequelize';
-const conexao = new Sequelize(Process.env.CONEXAO_SUPABASE)
+const conexao = new Sequelize(process.env.CONEXAO_SUPABASE)
 export{conexao}
