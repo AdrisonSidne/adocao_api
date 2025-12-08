@@ -53,6 +53,7 @@ const criarSolicitacaoAdocao = async (req, res) => {
 const listarSolicitacoes = async (req, res) => {
     try {
         const solicitacoes = await Adocao.findAll({
+            where: {status_solicitacao: 'Pendente'},
             include: [
                 { model: Animais, attributes: ['nome', 'espesci', 'status_adocao'] },
                 { 
@@ -63,6 +64,9 @@ const listarSolicitacoes = async (req, res) => {
             ],
             order: [['dt_adocao', 'DESC']]
         });
+        if (solicitacoes.length === 0) {
+            return res.status(200).send({ mensagem: "Nenhuma solicitação de adoção pendente encontrada." });
+        }
         return res.status(200).send(solicitacoes);
     } catch (error) {
         console.error(error);

@@ -84,4 +84,55 @@ const buscarUsuarioPorId = async (req, res) => {
     }
 };
 
-export { criarUsuarioCompleto, listarUsuarios, buscarUsuarioPorId };
+const criarSolicitacaoAdocao = async (req, res) => {
+    const { id_animal, email_usuario, observacoes } = req.body; // Recebe o email em vez do id
+
+    if (!id_animal || !email_usuario) {
+        return res.status(400).send({ mensagem: "ID do animal e Email do adotante são obrigatórios." });
+    }
+    
+    try {
+        // 1. Verificar se o Animal existe e está disponível
+        const animal = await Animais.findByPk(id_animal);
+        if (!animal) {
+            return res.status(404).send({ mensagem: "Animal não encontrado." });
+        }
+        if (animal.status_adocao !== 'Disponível') {
+            return res.status(400).send({ mensagem: `O animal ${animal.nome} não está disponível para adoção. Status atual: ${animal.status_adocao}.` });
+        }
+
+        // 2. Buscar o ID do Usuário pelo Email
+        const usuario = await Usuario.findOne({
+            where: { email: email_usuario }
+        });
+
+        if (!usuario) {
+            // Sugere que o usuário se cadastre
+            return res.status(404).send({ 
+                mensagem: "Usuário não encontrado. Por favor, cadastre-se primeiro na página de Cadastro de Adotante." 
+            });
+        }
+        
+        const id_usuario = usuario.id_usuario; // ID encontrado!
+
+        // 3. Criar o Registro de Adoção
+        const novaSolicitacao = await Adocao.create({
+            id_animal,
+            id_usuario,
+            dt_adocao: new Date(), // Data atual
+            status_solicitacao: 'Pendente',
+            observacoes: observacoes || 'Solicitação inicial pelo site.'
+        });
+
+        return res.status(201).send({ 
+            mensagem: "Solicitação de adoção criada com sucesso.",
+            solicitacao: novaSolicitacao
+        });
+
+    } catch (erro) {
+        console.error("Erro ao criar solicitação de adoção:", erro);
+        return res.status(500).send({ mensagem: "Erro interno do servidor ao processar a solicitação." });
+    }
+};
+
+export { criarUsuarioCompleto, listarUsuarios, buscarUsuarioPorId, criarSolicitacaoAdocao };

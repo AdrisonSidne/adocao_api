@@ -19,5 +19,6 @@ const Administracao = conexao.define("administração", {
         type: DataTypes.STRING(250),
         unique: true
     }
+  
 })
 export {Administracao}

@@ -5,11 +5,15 @@ import { criarUsuarioCompleto, listarUsuarios, buscarUsuarioPorId } from "../con
 import { criarAnimais, listarAnimais,  buscarAnimaisPorId, atualizarAnimais, deletarAnimais } from "../controllers/animaisController.js";
 import { criarRegistroSaude, listarRegistrosSaudeAnimais } from "../controllers/saudeController.js";
 import { criarSolicitacaoAdocao, listarSolicitacoes, aprovarAdocao, rejeitarAdocao } from "../controllers/adocaoController.js";
+import { fazerLogin } from '../controllers/authControllers,js';
 
 const router = Router();
 
 //Rota Base.
 router.get("/", (req, res) => res.send({mensagem: "API de Adoção de Animais Ativa"}))
+
+//Rota de Autenticação.
+router.post("/login", fazerLogin);
 
 //Rota de Adiministradores.
 router.post("/admins", criarAdmin);
